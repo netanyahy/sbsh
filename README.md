@@ -6,7 +6,7 @@
 
 ## Русский
 
-sbsh -- форк MirBSD Korn Shell (mksh) с интерактивными возможностями в стиле fish, встроенными прямо в C-редактор строки: подсветка синтаксиса в реальном времени, inline-подсказки и интерактивное меню дополнения по Tab.
+sbsh -- современный форк MirBSD Korn Shell (mksh) со встроенными в C-редактор строки подсветкой синтаксиса в реальном времени, inline-подсказками и интерактивным меню дополнения по Tab.
 
 ### Возможности
 
@@ -23,7 +23,6 @@ sbsh -- форк MirBSD Korn Shell (mksh) с интерактивными воз
 
 - Компилятор C (`cc`, `gcc` или `clang`)
 - GNU `make`
-- POSIX-шелл (`/bin/sh`)
 
 ### Установка
 
@@ -105,7 +104,7 @@ SBSH_COLOR_AUTOSUGGEST="38;2;136;136;144"
 
 ## English
 
-sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features built directly into the C line editor: real-time syntax highlighting, inline autosuggestions, and an interactive Tab completion menu.
+sbsh is a modern fork of MirBSD Korn Shell (mksh) with real-time syntax highlighting, inline autosuggestions, and an interactive Tab completion menu built directly into the C line editor.
 
 ### Features
 
@@ -122,7 +121,6 @@ sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features 
 
 - C compiler (`cc`, `gcc`, or `clang`)
 - GNU `make`
-- POSIX shell (`/bin/sh`)
 
 ### Installation
 

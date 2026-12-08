@@ -1,5 +1,7 @@
 # sbsh
 
+English | [Русский](README.ru.md)
+
 sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features built directly into the C line editor: real-time syntax highlighting, inline autosuggestions, and an interactive Tab completion menu.
 
 ## Features

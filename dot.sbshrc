@@ -1,0 +1,28 @@
+# ~/.sbshrc - default sbsh configuration
+
+# History (used for inline autosuggestions)
+export HISTFILE="$HOME/.sbsh_history"
+export HISTSIZE=5000
+
+# Aliases
+alias cls="clear"
+alias celar="clear"
+alias vsc="vscode"
+alias ff="fastfetch"
+
+# Tab completion (interactive monochrome column menu)
+bind '^I'=complete-list
+
+# Prompt (bold white '# ')
+PS1=$'\1\r\1\e[1;37m\1# \1\e[0m\1'
+
+# Syntax highlighting & autosuggestion colors (ANSI SGR)
+SBSH_COLOR_COMMAND="1;37"
+SBSH_COLOR_KEYWORD="1;37"
+SBSH_COLOR_PARAM="37"
+SBSH_COLOR_QUOTE="37"
+SBSH_COLOR_OPERATOR="37"
+SBSH_COLOR_VAR="1;37"
+SBSH_COLOR_ERROR="37"
+SBSH_COLOR_COMMENT="38;2;136;136;144"
+SBSH_COLOR_AUTOSUGGEST="38;2;136;136;144"

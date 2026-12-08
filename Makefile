@@ -2,7 +2,7 @@ PREFIX ?= $(HOME)/.local
 BINDIR ?= $(PREFIX)/bin
 TARGET := sbsh
 
-.PHONY: all build install uninstall clean
+.PHONY: all build install install-config uninstall clean
 
 all: $(TARGET)
 
@@ -15,6 +15,13 @@ build: $(TARGET)
 install: $(TARGET)
 	install -d "$(DESTDIR)$(BINDIR)"
 	install -m 755 $(TARGET) "$(DESTDIR)$(BINDIR)/$(TARGET)"
+	@if [ -z "$(DESTDIR)" ] && [ ! -f "$(HOME)/.sbshrc" ]; then \
+		install -m 644 dot.sbshrc "$(HOME)/.sbshrc"; \
+		echo "Installed default config to $(HOME)/.sbshrc"; \
+	fi
+
+install-config:
+	install -m 644 dot.sbshrc "$(HOME)/.sbshrc"
 
 uninstall:
 	rm -f "$(DESTDIR)$(BINDIR)/$(TARGET)"

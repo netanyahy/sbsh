@@ -35,7 +35,7 @@ make
 make install
 ```
 
-По умолчанию `make install` устанавливает бинарник в `~/.local/bin/sbsh`.
+По умолчанию `make install` устанавливает бинарник в `~/.local/bin/sbsh` и автоматически копирует стандартный конфиг `dot.sbshrc` в `~/.sbshrc`, если файла ещё нет (для принудительной перезаписи конфига: `make install-config`).
 
 Для установки в систему:
 
@@ -133,7 +133,7 @@ make
 make install
 ```
 
-By default, `make install` installs the binary to `~/.local/bin/sbsh`.
+By default, `make install` installs the binary to `~/.local/bin/sbsh` and automatically copies the default `dot.sbshrc` to `~/.sbshrc` if it does not exist yet (run `make install-config` to overwrite it).
 
 To install system-wide:
 

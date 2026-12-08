@@ -1,0 +1,7 @@
+*.o
+*.gen
+sbsh
+mksh
+fksh
+Rebuild.sh
+test.sh

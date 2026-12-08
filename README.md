@@ -1,0 +1,96 @@
+# sbsh
+
+sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features built directly into the C line editor: real-time syntax highlighting, inline autosuggestions, and an interactive Tab completion menu.
+
+## Features
+
+- Full mksh / Korn shell compatibility
+- Real-time syntax highlighting for commands, keywords, arguments, strings, variables, operators, and comments
+- Inline autosuggestions (ghost text) from command history, aliases, builtins, functions, `$PATH`, and local files/directories
+- Directory-only autosuggestions for `cd` and `rmdir`
+- Tilde (`~/`) preservation during Tab completion
+- Interactive monochrome column menu for Tab completion without extra type annotations
+- Source-based build with standard `make` and `make install`
+- Configurable colors and behavior via `~/.sbshrc`
+
+## Requirements
+
+- C compiler (`cc`, `gcc`, or `clang`)
+- GNU `make`
+- POSIX shell (`/bin/sh`)
+
+## Installation
+
+Clone the repository and build from source:
+
+```sh
+git clone https://github.com/netanyahy/sbsh.git
+cd sbsh
+make
+make install
+```
+
+By default, `make install` installs the binary to `~/.local/bin/sbsh`.
+
+To install system-wide:
+
+```sh
+sudo make PREFIX=/usr/local install
+```
+
+To uninstall or clean build artifacts:
+
+```sh
+make uninstall
+make clean
+```
+
+## Usage
+
+Start the shell:
+
+```sh
+sbsh
+```
+
+### Interactive Keybindings
+
+- `Right` / `End` / `Ctrl+E` (at end of line) -- accept full autosuggestion
+- `Alt+F` (at end of line) -- accept next word of autosuggestion
+- `Tab` -- complete or open interactive completion menu
+- `Tab` / `Right` (in menu) -- next completion item
+- `Shift+Tab` / `Left` (in menu) -- previous completion item
+- `Up` / `Down` (in menu) -- move between rows in completion menu
+- `Enter` (in menu) -- confirm selected item
+- `Esc` / `Ctrl+C` (in menu) -- cancel and restore original input
+
+## Configuration
+
+Interactive configuration is loaded from `~/.sbshrc` (unless `ENV` is set).
+
+Example `~/.sbshrc`:
+
+```sh
+export HISTFILE="$HOME/.sbsh_history"
+export HISTSIZE=5000
+
+bind '^I'=complete-list
+
+PS1=$'\1\r\1\e[1;37m\1# \1\e[0m\1'
+
+# ANSI SGR color codes
+SBSH_COLOR_COMMAND="1;37"
+SBSH_COLOR_KEYWORD="1;37"
+SBSH_COLOR_PARAM="37"
+SBSH_COLOR_QUOTE="37"
+SBSH_COLOR_OPERATOR="37"
+SBSH_COLOR_VAR="1;37"
+SBSH_COLOR_ERROR="37"
+SBSH_COLOR_COMMENT="38;2;136;136;144"
+SBSH_COLOR_AUTOSUGGEST="38;2;136;136;144"
+```
+
+## License
+
+BSD 2-Clause License. See the `LICENSE` file in the repository for details.
+Based on MirBSD Korn Shell (mksh).

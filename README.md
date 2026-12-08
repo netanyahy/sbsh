@@ -1,10 +1,113 @@
 # sbsh
 
-English | [Русский](README.ru.md)
+[Русский](#русский) | [English](#english)
+
+---
+
+## Русский
+
+sbsh -- форк MirBSD Korn Shell (mksh) с интерактивными возможностями в стиле fish, встроенными прямо в C-редактор строки: подсветка синтаксиса в реальном времени, inline-подсказки и интерактивное меню дополнения по Tab.
+
+### Возможности
+
+- Полная совместимость с mksh / Korn shell
+- Подсветка синтаксиса в реальном времени для команд, ключевых слов, аргументов, строк, переменных, операторов и комментариев
+- Inline-подсказки (ghost text) из истории команд, алиасов, встроенных команд, функций, `$PATH`, а также локальных файлов и директорий
+- Подсказки только директорий для `cd` и `rmdir`
+- Сохранение `~/` при дополнении по Tab
+- Интерактивное монохромное меню дополнения столбиками без лишних подписей
+- Сборка из исходников через стандартные `make` и `make install`
+- Настройка цветов и поведения через `~/.sbshrc`
+
+### Зависимости
+
+- Компилятор C (`cc`, `gcc` или `clang`)
+- GNU `make`
+- POSIX-шелл (`/bin/sh`)
+
+### Установка
+
+Склонируйте репозиторий и соберите из исходников:
+
+```sh
+git clone https://github.com/netanyahy/sbsh.git
+cd sbsh
+make
+make install
+```
+
+По умолчанию `make install` устанавливает бинарник в `~/.local/bin/sbsh`.
+
+Для установки в систему:
+
+```sh
+sudo make PREFIX=/usr/local install
+```
+
+Удаление и очистка артефактов сборки:
+
+```sh
+make uninstall
+make clean
+```
+
+### Использование
+
+Запуск оболочки:
+
+```sh
+sbsh
+```
+
+#### Горячие клавиши
+
+- `Right` / `End` / `Ctrl+E` (в конце строки) -- принять подсказку целиком
+- `Alt+F` (в конце строки) -- принять следующее слово из подсказки
+- `Tab` -- дополнить или открыть интерактивное меню выбора
+- `Tab` / `Right` (в меню) -- следующий вариант
+- `Shift+Tab` / `Left` (в меню) -- предыдущий вариант
+- `Up` / `Down` (в меню) -- переход по строкам меню
+- `Enter` (в меню) -- подтвердить выбранный вариант
+- `Esc` / `Ctrl+C` (в меню) -- отменить и вернуть исходный ввод
+
+### Настройка
+
+Конфигурация интерактивной оболочки загружается из `~/.sbshrc` (если не задана переменная `ENV`).
+
+Пример `~/.sbshrc`:
+
+```sh
+export HISTFILE="$HOME/.sbsh_history"
+export HISTSIZE=5000
+
+bind '^I'=complete-list
+
+PS1=$'\1\r\1\e[1;37m\1# \1\e[0m\1'
+
+# ANSI SGR коды цветов
+SBSH_COLOR_COMMAND="1;37"
+SBSH_COLOR_KEYWORD="1;37"
+SBSH_COLOR_PARAM="37"
+SBSH_COLOR_QUOTE="37"
+SBSH_COLOR_OPERATOR="37"
+SBSH_COLOR_VAR="1;37"
+SBSH_COLOR_ERROR="37"
+SBSH_COLOR_COMMENT="38;2;136;136;144"
+SBSH_COLOR_AUTOSUGGEST="38;2;136;136;144"
+```
+
+### Лицензия
+
+Лицензия BSD 2-Clause. Подробности в файле `LICENSE` в репозитории.
+Основан на MirBSD Korn Shell (mksh).
+
+---
+
+## English
 
 sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features built directly into the C line editor: real-time syntax highlighting, inline autosuggestions, and an interactive Tab completion menu.
 
-## Features
+### Features
 
 - Full mksh / Korn shell compatibility
 - Real-time syntax highlighting for commands, keywords, arguments, strings, variables, operators, and comments
@@ -15,13 +118,13 @@ sbsh is a fork of MirBSD Korn Shell (mksh) with fish-style interactive features 
 - Source-based build with standard `make` and `make install`
 - Configurable colors and behavior via `~/.sbshrc`
 
-## Requirements
+### Requirements
 
 - C compiler (`cc`, `gcc`, or `clang`)
 - GNU `make`
 - POSIX shell (`/bin/sh`)
 
-## Installation
+### Installation
 
 Clone the repository and build from source:
 
@@ -47,7 +150,7 @@ make uninstall
 make clean
 ```
 
-## Usage
+### Usage
 
 Start the shell:
 
@@ -55,7 +158,7 @@ Start the shell:
 sbsh
 ```
 
-### Interactive Keybindings
+#### Interactive Keybindings
 
 - `Right` / `End` / `Ctrl+E` (at end of line) -- accept full autosuggestion
 - `Alt+F` (at end of line) -- accept next word of autosuggestion
@@ -66,7 +169,7 @@ sbsh
 - `Enter` (in menu) -- confirm selected item
 - `Esc` / `Ctrl+C` (in menu) -- cancel and restore original input
 
-## Configuration
+### Configuration
 
 Interactive configuration is loaded from `~/.sbshrc` (unless `ENV` is set).
 
@@ -92,7 +195,7 @@ SBSH_COLOR_COMMENT="38;2;136;136;144"
 SBSH_COLOR_AUTOSUGGEST="38;2;136;136;144"
 ```
 
-## License
+### License
 
 BSD 2-Clause License. See the `LICENSE` file in the repository for details.
 Based on MirBSD Korn Shell (mksh).

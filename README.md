@@ -16,6 +16,7 @@ sbsh - современный форк MirBSD Korn Shell (mksh) со встро�
 - Подсказки только директорий для `cd` и `rmdir`
 - Сохранение `~/` при дополнении по Tab
 - Интерактивное монохромное меню дополнения столбиками без лишних подписей
+- Интерактивный поиск по истории (`Ctrl+R`) с живой фильтрацией и выбором стрелками
 - Сборка из исходников через стандартные `make` и `make install`
 - Настройка цветов и поведения через `~/.sbshrc`
 
@@ -68,6 +69,7 @@ sbsh
 - `Up` / `Down` (в меню) -- переход по строкам меню
 - `Enter` (в меню) -- подтвердить выбранный вариант
 - `Esc` / `Ctrl+C` (в меню) -- отменить и вернуть исходный ввод
+- `Ctrl+R` -- открыть интерактивный поиск по истории (`Up` / `Down` / `Ctrl+R` / `Tab` для навигации, `Enter` / `Right` для вставки, `Esc` / `Ctrl+C` для отмены)
 
 ### Настройка
 
@@ -114,6 +116,7 @@ sbsh is a modern fork of MirBSD Korn Shell (mksh) with real-time syntax highligh
 - Directory-only autosuggestions for `cd` and `rmdir`
 - Tilde (`~/`) preservation during Tab completion
 - Interactive monochrome column menu for Tab completion without extra type annotations
+- Interactive history search picker (`Ctrl+R`) with live filtering and arrow navigation
 - Source-based build with standard `make` and `make install`
 - Configurable colors and behavior via `~/.sbshrc`
 
@@ -166,6 +169,7 @@ sbsh
 - `Up` / `Down` (in menu) -- move between rows in completion menu
 - `Enter` (in menu) -- confirm selected item
 - `Esc` / `Ctrl+C` (in menu) -- cancel and restore original input
+- `Ctrl+R` -- open interactive history search (`Up` / `Down` / `Ctrl+R` / `Tab` to navigate, `Enter` / `Right` to insert, `Esc` / `Ctrl+C` to cancel)
 
 ### Configuration
 

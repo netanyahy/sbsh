@@ -2562,6 +2562,278 @@ x_eot_del(int c)
 		return (x_del_char(c));
 }
 
+static int
+fk_tolower_ascii(int c)
+{
+	if (c >= 'A' && c <= 'Z')
+		return (c + ('a' - 'A'));
+	return (c);
+}
+
+static int
+fk_hist_match(const char *line, const char *query)
+{
+	const char *q = query;
+
+	while (*q) {
+		const char *tok_start;
+		size_t tlen;
+		const char *p;
+		int found = 0;
+
+		while (*q == ' ' || *q == '\t')
+			++q;
+		if (!*q)
+			break;
+		tok_start = q;
+		while (*q && *q != ' ' && *q != '\t')
+			++q;
+		tlen = (size_t)(q - tok_start);
+
+		for (p = line; *p; ++p) {
+			size_t i = 0;
+			while (i < tlen && p[i] &&
+			    fk_tolower_ascii((unsigned char)p[i]) ==
+			    fk_tolower_ascii((unsigned char)tok_start[i]))
+				++i;
+			if (i == tlen) {
+				found = 1;
+				break;
+			}
+		}
+		if (!found)
+			return (0);
+	}
+	return (1);
+}
+
+static int
+fk_hist_search_picker(void)
+{
+	char query[128];
+	size_t qlen = 0;
+	const char *matches[256];
+	int nmatches = 0, total_unique = 0;
+	int sel = 0;
+	int max_vis = 8;
+	const char *c_norm = fk_get_color("SBSH_COLOR_PARAM", "37");
+	const char *c_dim = fk_get_color("SBSH_COLOR_AUTOSUGGEST", "38;2;136;136;144");
+
+	query[0] = '\0';
+	fk_suggest[0] = '\0';
+
+	for (;;) {
+		int vis_rows, top_row = 0, r, ch;
+		char **hp;
+
+		/* Collect unique matching entries (most recent first) */
+		nmatches = 0;
+		total_unique = 0;
+		if (history && histptr >= history) {
+			for (hp = histptr; hp >= history && nmatches < 256; --hp) {
+				const char *entry = *hp;
+				int dup = 0, j;
+
+				if (!entry || !*entry)
+					continue;
+				if (!fk_hist_match(entry, query))
+					continue;
+				for (j = 0; j < nmatches; ++j) {
+					if (strcmp(matches[j], entry) == 0) {
+						dup = 1;
+						break;
+					}
+				}
+				if (!dup)
+					matches[nmatches++] = entry;
+			}
+			total_unique = nmatches;
+		}
+		if (sel >= nmatches)
+			sel = nmatches > 0 ? nmatches - 1 : 0;
+		if (sel < 0)
+			sel = 0;
+
+		vis_rows = nmatches < max_vis ? nmatches : max_vis;
+		if (sel >= max_vis)
+			top_row = sel - max_vis + 1;
+
+		/* Draw search header on current line */
+		shf_puts("\r" KSH_ESC_STRING "[1;37msearch> " KSH_ESC_STRING "[0m", shl_out);
+		fk_emit_sgr(c_norm);
+		shf_write(query, qlen, shl_out);
+		shf_puts(KSH_ESC_STRING "[0m", shl_out);
+		fk_emit_sgr(c_dim);
+		if (total_unique > 0)
+			shf_fprintf(shl_out, "  (%d/%d)", sel + 1, total_unique);
+		else
+			shf_puts("  (no matches)", shl_out);
+		shf_puts(KSH_ESC_STRING "[0m" KSH_ESC_STRING "[K", shl_out);
+
+		/* Draw matching history rows below */
+		if (vis_rows > 0) {
+			int max_text = xx_cols - 4;
+			if (max_text < 4)
+				max_text = 4;
+
+			shf_puts("\r\n" KSH_ESC_STRING "[J", shl_out);
+			for (r = 0; r < vis_rows; ++r) {
+				int idx = top_row + r;
+				const char *s = matches[idx];
+				int col = 0;
+
+				if (idx == sel) {
+					shf_puts(KSH_ESC_STRING "[7;1;37m > ", shl_out);
+				} else {
+					fk_emit_sgr(c_norm);
+					shf_puts("   ", shl_out);
+				}
+				while (*s && col < max_text) {
+					unsigned char uc = (unsigned char)*s;
+					if (uc == '\n' || uc == '\r' || uc == '\t') {
+						shf_putc(' ', shl_out);
+						++s;
+						++col;
+					} else if (uc < 0x20 || uc == 0x7F) {
+						++s;
+					} else {
+						unsigned char esc[5];
+						const char *next = s;
+						int w = uwidthmbT(s, (char **)&next);
+						if (w <= 0)
+							w = 1;
+						if (col + w > max_text)
+							break;
+						uescmbT(esc, &s);
+						shf_puts((const void *)esc, shl_out);
+						col += w;
+					}
+				}
+				if (idx == sel)
+					shf_putc(' ', shl_out);
+				shf_puts(KSH_ESC_STRING "[0m", shl_out);
+				if (r + 1 < vis_rows)
+					shf_puts("\r\n", shl_out);
+			}
+			shf_fprintf(shl_out, KSH_ESC_STRING "[%dA", vis_rows);
+		} else {
+			shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
+		}
+		/* Position cursor right after "search> <query>" */
+		shf_fprintf(shl_out, "\r" KSH_ESC_STRING "[%zuC", 8 + qlen);
+		x_flush();
+
+		ch = x_e_getc();
+		if (ch < 0 || ch == CTRL_C || ch == CTRL_G) {
+			shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
+			break;
+		}
+		if (ch == '\r' || ch == '\n') {
+			shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
+			if (nmatches > 0) {
+				size_t mlen = strlen(matches[sel]);
+				if (mlen >= (size_t)(xend - xbuf))
+					mlen = (size_t)(xend - xbuf) - 1;
+				memcpy(xbuf, matches[sel], mlen);
+				xbuf[mlen] = '\0';
+				xbp = xbuf;
+				xcp = xep = xbuf + mlen;
+				xmp = NULL;
+				xlp_valid = Nee;
+				x_modified();
+			}
+			break;
+		}
+		if (ch == CTRL_R || ch == CTRL_N || ch == '\t') {
+			if (nmatches > 0)
+				sel = (sel + 1) % nmatches;
+			continue;
+		}
+		if (ch == CTRL_P) {
+			if (nmatches > 0)
+				sel = (sel + nmatches - 1) % nmatches;
+			continue;
+		}
+		if (ch == CTRL_U) {
+			qlen = 0;
+			query[0] = '\0';
+			sel = 0;
+			continue;
+		}
+		if (ch == CTRL_W) {
+			while (qlen > 0 && (query[qlen - 1] == ' ' || query[qlen - 1] == '\t'))
+				--qlen;
+			while (qlen > 0 && query[qlen - 1] != ' ' && query[qlen - 1] != '\t')
+				--qlen;
+			query[qlen] = '\0';
+			sel = 0;
+			continue;
+		}
+		if (ch == CTRL_H || ch == CTRL_QM) {
+			if (qlen > 0) {
+				char *prev = ez_bs(query + qlen - 1, query);
+				qlen = (size_t)(prev - query);
+				query[qlen] = '\0';
+				sel = 0;
+			}
+			continue;
+		}
+		if (ch == KSH_ESC) {
+			fd_set rfds;
+			struct timeval tv;
+			int ready;
+
+			FD_ZERO(&rfds);
+			FD_SET(tty_fd, &rfds);
+			tv.tv_sec = 0;
+			tv.tv_usec = 50000;
+			ready = select(tty_fd + 1, &rfds, NULL, NULL, &tv);
+			if (ready > 0) {
+				int c2 = x_e_getc();
+				if (c2 == '[' || c2 == 'O') {
+					int c3 = x_e_getc();
+					if (c3 == 'B') {
+						if (nmatches > 0)
+							sel = (sel + 1) % nmatches;
+						continue;
+					} else if (c3 == 'A' || c3 == 'Z') {
+						if (nmatches > 0)
+							sel = (sel + nmatches - 1) % nmatches;
+						continue;
+					} else if (c3 == 'C') {
+						/* Right arrow: accept into prompt */
+						shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
+						if (nmatches > 0) {
+							size_t mlen = strlen(matches[sel]);
+							if (mlen >= (size_t)(xend - xbuf))
+								mlen = (size_t)(xend - xbuf) - 1;
+							memcpy(xbuf, matches[sel], mlen);
+							xbuf[mlen] = '\0';
+							xbp = xbuf;
+							xcp = xep = xbuf + mlen;
+							xmp = NULL;
+							xlp_valid = Nee;
+							x_modified();
+						}
+						break;
+					}
+				}
+			}
+			/* Standalone Esc: cancel */
+			shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
+			break;
+		}
+		if ((unsigned char)ch >= 0x20 && qlen + 1 < sizeof(query)) {
+			query[qlen++] = (char)ch;
+			query[qlen] = '\0';
+			sel = 0;
+		}
+	}
+
+	x_adjust();
+	return (KSTD);
+}
+
 /* reverse incremental history search */
 static int
 x_search_hist(int c)
@@ -2570,6 +2842,9 @@ x_search_hist(int c)
 	char pat[80 + 1];	/* pattern buffer */
 	char *p = pat;
 	unsigned char f;
+
+	if (fk_ansi_ok())
+		return (fk_hist_search_picker());
 
 	*p = '\0';
 	while (/* CONSTCOND */ 1) {

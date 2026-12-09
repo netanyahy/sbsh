@@ -2659,7 +2659,7 @@ fk_hist_search_picker(void)
 			top_row = sel - max_vis + 1;
 
 		/* Draw search header on current line */
-		shf_puts("\r" KSH_ESC_STRING "[1;37msearch> " KSH_ESC_STRING "[0m", shl_out);
+		shf_puts("\r" KSH_ESC_STRING "[1;37m# " KSH_ESC_STRING "[0m", shl_out);
 		fk_emit_sgr(c_norm);
 		shf_write(query, qlen, shl_out);
 		shf_puts(KSH_ESC_STRING "[0m", shl_out);
@@ -2719,8 +2719,8 @@ fk_hist_search_picker(void)
 		} else {
 			shf_puts("\r\n" KSH_ESC_STRING "[J" KSH_ESC_STRING "[1A", shl_out);
 		}
-		/* Position cursor right after "search> <query>" */
-		shf_fprintf(shl_out, "\r" KSH_ESC_STRING "[%zuC", 8 + qlen);
+		/* Position cursor right after "# <query>" */
+		shf_fprintf(shl_out, "\r" KSH_ESC_STRING "[%zuC", 2 + qlen);
 		x_flush();
 
 		ch = x_e_getc();

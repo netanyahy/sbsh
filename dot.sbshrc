@@ -13,8 +13,9 @@ alias ff="fastfetch"
 # Tab completion (interactive monochrome column menu)
 bind '^I'=complete-list
 
-# Prompt (bold white '# ')
-PS1=$'\1\r\1\e[1;37m\1# \1\e[0m\1'
+# Prompt (edit SBSH_PROMPT to customize, default: '#')
+SBSH_PROMPT="#"
+PS1=$'\1\r\1\e[1;37m\1'"$SBSH_PROMPT"$' \1\e[0m\1'
 
 # Syntax highlighting & autosuggestion colors (ANSI SGR)
 SBSH_COLOR_COMMAND="1;37"

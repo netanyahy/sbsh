@@ -758,7 +758,7 @@ main_init(int argc, const char *argv[], Source **sp)
 		if (Flag(FLOGIN))
 			include(substitute("$HOME/.profile", 0), NULL, Ja);
 		if (Flag(FTALKING)) {
-			cp = substitute("${ENV:-" MKSHRC_PATH "}", DOTILDE);
+			cp = substitute("${SBSHRC:-" MKSHRC_PATH "}", DOTILDE);
 			if (cp[0] != '\0')
 				include(cp, NULL, Ja);
 		}

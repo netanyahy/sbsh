@@ -73,7 +73,7 @@ sbsh
 
 ### Настройка
 
-Конфигурация интерактивной оболочки загружается из `~/.sbshrc` (если не задана переменная `ENV`).
+Конфигурация интерактивной оболочки загружается из `~/.sbshrc` (если не задана переменная `SBSHRC`).
 
 Пример `~/.sbshrc`:
 
@@ -173,7 +173,7 @@ sbsh
 
 ### Configuration
 
-Interactive configuration is loaded from `~/.sbshrc` (unless `ENV` is set).
+Interactive configuration is loaded from `~/.sbshrc` (unless `SBSHRC` is set).
 
 Example `~/.sbshrc`:
 

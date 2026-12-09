@@ -1067,7 +1067,11 @@ inittraps(void)
 #if HAVE_SIGABBREV_NP
 		cs = sigabbrev_np(i);
 #elif HAVE_SYS_SIGNAME
+#ifdef NSIG
+		cs = (i < NSIG) ? sys_signame[i] : NULL;
+#else
 		cs = sys_signame[i];
+#endif
 #else
 		cs = sigtraps[i].name;
 #endif

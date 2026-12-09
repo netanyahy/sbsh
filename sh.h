@@ -507,7 +507,11 @@ typedef sig_t ksh_sigsaved;
 #if !HAVE_SYS_SIGLIST_DECL
 extern const char * const sys_siglist[];
 #endif
+#ifdef NSIG
+#define ksh_getsigmess(dst,nr) (dst) = ((nr) < NSIG ? sys_siglist[nr] : NULL)
+#else
 #define ksh_getsigmess(dst,nr) (dst) = sys_siglist[nr]
+#endif
 #elif HAVE_STRSIGNAL
 #define ksh_getsigmess(dst,nr) do {				\
 	const char *ksh_getsigmess_p = strsignal(nr);		\
@@ -1170,8 +1174,8 @@ EXTERN const char Tno_args[] E_INIT("missing argument");
 EXTERN const char Tno_OLDPWD[] E_INIT("no OLDPWD");
 EXTERN const char Tnot_ident[] E_INIT("not an identifier");
 EXTERN const char Tnot_in_history[] E_INIT("not in history");
-#define Tnot_found (Tinacc_not_found + 16)
-#define Tsp_not_found (Tinacc_not_found + 15)
+EXTERN const char Tsp_not_found[] E_INIT(" not found");
+#define Tnot_found (Tsp_not_found + 1)
 EXTERN const char Tinacc_not_found[] E_INIT("command not found or inaccessible");
 #define Tnot_started (Tjob_not_started + 4)
 #define TOLDPWD (Tno_OLDPWD + 3)
